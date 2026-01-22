@@ -1,0 +1,60 @@
+The Project is the final outcome,after all the steps have been performed
+
+Step by Step guide To Dockerize a basic Java-Web-app:
+
+Connect to your Linux VM using any of the Cloud Providers and follow the commands below
+
+sudo yum install docker -y #For amazon linux
+sudo systemctl start docker
+sudo systemctl enable docker 
+sudo usermod -aG docker ec2-user #Default user for Amazon Linux
+exit
+	#Reconnect to the VM
+docker -v
+sudo yum install maven -y
+mvn -v
+
+mvn archetype:generate -DgroupId=com.Ankush -DartifactId=my-web-app -DarchetypeArtifactId=maven-archetype-webapp -DinteractiveMode=false
+
+ls -l
+
+cd my-web-app
+
+mvn clean package 
+	#If there exists an issue in the build of the project Follow the steps below~
+mvn clean 
+	Go to any of the Ai Tools and copy contents of pom.xml and ask Ai tool to add Modern war plugin,Final name and Java 17 support;Also prompt to Correct any possible issues and paste it in pom.xml
+vi pom.xml
+i
+	#edit content
+esc + :wq
+mvn clean package
+
+ls -l #We'll get a target folder
+
+vi Dockerfile
+	i
+	FROM tomcat:9.0
+	MAINTAINER <your-name> <your-email>
+	EXPOSE 8080
+	COPY target/<final-app-name>.war /usr/local/tomcat/webapps/
+	
+	esc+:wq
+
+docker build -t java-app .
+
+docker images
+
+docker run -d -p 8080:8080 java-app
+
+	#Access app using the pulic ip of vm as ~ <public-ip>:8080/<final-app-name>/
+	#We'll get a "Hello World!" webpage
+
+*To push app to DockerHub account ~
+
+docker login 
+	#provide username and password
+
+docker tag <image-name> <username>/<image-name>:<tag>
+docker push <username>/<image-name>:<tag>
+	#Image will be pushed to DockerHub Account present under "My Hub tab"
